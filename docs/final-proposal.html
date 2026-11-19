@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111312" />
+  <title>WildGuard — Final Project Proposal | Hana Li</title>
+  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="final-proposal.css" />
+</head>
+<body>
+  <main class="proposal">
+    <nav><a href="index.html">Back to all projects</a><span>Hana Li · HCDE 439</span></nav>
+    <header>
+      <p class="label">Final project proposal</p>
+      <h1>WildGuard</h1>
+      <p class="subtitle">An animal crossing alert, adapted for day and night.</p>
+      <p>WildGuard is an interactive roadside warning prototype that helps drivers notice animals approaching a road. Building on my earlier Roadkill project, it explores how physical movement and light can communicate the same warning under different lighting conditions.</p>
+    </header>
+
+    <section aria-labelledby="concept">
+      <h2 id="concept">The concept</h2>
+      <p>An ultrasonic sensor detects an approaching object, while a photoresistor measures ambient light. When an object enters the detection zone during the day, a servo raises an animal warning sign. At night, approaching objects trigger flashing LEDs instead. When the object leaves, the sign lowers and the LEDs turn off.</p>
+      <p class="note">This tabletop prototype uses a toy animal to simulate an animal approaching the road. The ultrasonic sensor detects proximity; it does not identify animals or distinguish them from other objects.</p>
+      <div class="io"><p><strong>Inputs</strong><br />Ultrasonic distance sensor + photoresistor</p><p><strong>Outputs</strong><br />Servo-operated warning sign + LEDs</p></div>
+    </section>
+
+    <section aria-labelledby="behavior">
+      <h2 id="behavior">How it responds</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Lighting</th><th>Object nearby?</th><th>Warning sign</th><th>LEDs</th></tr></thead>
+        <tbody><tr><td>Day</td><td>No</td><td>Lowered</td><td>Off</td></tr><tr><td>Day</td><td>Yes</td><td>Raised by servo</td><td>Off</td></tr><tr><td>Night</td><td>No</td><td>Lowered</td><td>Off</td></tr><tr><td>Night</td><td>Yes</td><td>Lowered</td><td>Flashing</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="sketch">
+      <h2 id="sketch">System sketch</h2>
+      <figure>
+        <svg viewBox="0 0 860 460" role="img" aria-labelledby="sketch-title sketch-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="sketch-title">WildGuard tabletop prototype concept</title><desc id="sketch-desc">A toy animal approaches an ultrasonic sensor beside a miniature road. A servo raises a warning sign during the day, and roadside LEDs flash at night. A photoresistor is exposed on the base; the Arduino and wiring sit inside it.</desc>
+          <rect x="20" y="20" width="820" height="420" rx="12" fill="#fff"/>
+          <path d="M55 307H805V401H55Z" fill="#353936"/><path d="M65 354H795" stroke="#fff" stroke-width="3" stroke-dasharray="25 22"/>
+          <text x="65" y="425">MINIATURE ROAD</text>
+          <g fill="none" stroke="#111312" stroke-width="3" stroke-linejoin="round"><path d="M115 200l20-30h65l25 20 15-25 13 15-5 35-25 5-5 40h-12l-3-37h-45l-9 37h-12l3-43-25-17Z"/><path d="M245 178l8-16 6 17M133 174l-17-15"/></g>
+          <text x="85" y="130">Toy animal</text>
+          <path d="M270 213H365" stroke="#687a5b" stroke-width="2" stroke-dasharray="6 5"/><path d="M356 207l10 6-10 6" fill="none" stroke="#687a5b" stroke-width="2"/>
+          <text x="278" y="184">Approaches</text>
+          <rect x="375" y="186" width="100" height="48" rx="4" fill="#e7ece4" stroke="#111312" stroke-width="2"/><g fill="#fff" stroke="#111312" stroke-width="2"><circle cx="400" cy="210" r="15"/><circle cx="449" cy="210" r="15"/></g>
+          <text x="333" y="153">Ultrasonic sensor</text>
+          <path d="M562 239V155" stroke="#111312" stroke-width="5"/><path d="M562 83l43 36-43 36-43-36Z" fill="#e5d47e" stroke="#111312" stroke-width="2"/><text x="562" y="116" text-anchor="middle" style="font-size:13px">ANIMAL</text><text x="562" y="132" text-anchor="middle" style="font-size:13px">CROSSING</text>
+          <rect x="543" y="236" width="39" height="29" rx="3" fill="#687a5b"/><text x="505" y="291">Servo + sign</text><text x="499" y="61">Day: raise sign</text>
+          <path d="M727 270V180" stroke="#111312" stroke-width="4"/><circle cx="727" cy="170" r="13" fill="#e5d47e" stroke="#111312" stroke-width="2"/><text x="660" y="130">Night: flash LEDs</text>
+          <circle cx="352" cy="279" r="10" fill="#e5d47e" stroke="#111312" stroke-width="2"/><text x="70" y="290">Photoresistor on surface</text><path d="M292 282H337" stroke="#111312"/>
+          <path d="M425 234V324M562 265V324M727 270V324M352 289V324" stroke="#687a5b" stroke-width="2" stroke-dasharray="4 4"/>
+          <rect x="370" y="319" width="242" height="67" rx="5" fill="#fff" stroke="#687a5b" stroke-width="2"/><text x="491" y="346" text-anchor="middle">Arduino + wiring</text><text x="491" y="370" text-anchor="middle">inside the road base</text>
+        </svg>
+        <figcaption>Concept sketch, not a wiring diagram. The electronics will be integrated into the base, with the sensors exposed and the sign free to move.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="materials">
+      <h2 id="materials">Anticipated materials</h2>
+      <ul class="materials"><li>1 Arduino Uno and USB power cable</li><li>1 HC-SR04 ultrasonic distance sensor</li><li>1 photoresistor and a fixed resistor for its voltage divider</li><li>1 small servo motor</li><li>2 LEDs, each with a current-limiting resistor</li><li>Breadboard and jumper wires</li><li>Cardboard or foam board, glue, and a lightweight warning sign</li><li>1 toy animal for the demonstration</li></ul>
+      <p class="note">Resistor values, detection distance, light thresholds, and servo angles will be selected during circuit testing.</p>
+    </section>
+
+    <section aria-labelledby="timeline">
+      <h2 id="timeline">Build plan</h2>
+      <ol class="plan"><li><strong>Test the inputs.</strong> Read distance and light values; establish reliable proximity and day/night thresholds.</li><li><strong>Connect the behaviors.</strong> Integrate the servo and LEDs, test all four conditions, and verify that warnings reset when the object leaves.</li><li><strong>Build the prototype.</strong> Make the miniature road, mount the sign and sensors, and enclose the electronics in the base.</li><li><strong>Refine and document.</strong> Test repeated approaches and lighting changes, record a demonstration, and publish the final documentation.</li></ol>
+    </section>
+
+    <section aria-labelledby="backup">
+      <h2 id="backup">Contingency plans</h2>
+      <ul class="plan"><li><strong>Unstable distance readings:</strong> fix the sensor position, use a larger toy animal, and confirm detection across several readings.</li><li><strong>Frequent day/night switching:</strong> use separate thresholds for entering day and night modes.</li><li><strong>A sign that is too heavy:</strong> reduce its size and use thinner cardboard with a shorter servo arm.</li><li><strong>Servo power issues:</strong> use a suitable separate servo supply with a shared ground if needed.</li><li><strong>Unpredictable classroom lighting:</strong> cover the photoresistor to demonstrate night mode and illuminate it with a flashlight for day mode.</li></ul>
+    </section>
+    <footer>WildGuard · Final Project Proposal · Hana Li</footer>
+  </main>
+</body>
+</html>
