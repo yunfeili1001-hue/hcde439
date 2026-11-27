@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="850" viewBox="0 0 1300 850">
+<rect width="1300" height="850" fill="#f8f7e9"/>
+<g stroke="#d6d7d0" stroke-width="1.5"><path d="M0 70H1300"/><path d="M0 165H1300"/><path d="M0 260H1300"/><path d="M0 355H1300"/><path d="M0 450H1300"/><path d="M0 545H1300"/><path d="M0 640H1300"/><path d="M0 735H1300"/><path d="M0 830H1300"/></g>
+<g fill="none" stroke="#17242d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<!-- LED branch: D9 to resistor, LED and common ground. -->
+<circle cx="210" cy="165" r="8"/><path d="M210 173v72l-12 10 24 17-24 17 24 17-24 17 12 10v67"/>
+<path d="M190 400h40l-20 40zM187 444h46M210 444v216"/>
+<path d="m240 407 23-23m-10 0h10v10m-16 28 23-23m-10 0h10v10"/>
+<!-- Normally open momentary switch. -->
+<circle cx="610" cy="165" r="8"/><path d="M610 173v200"/>
+<circle cx="610" cy="380" r="6"/><circle cx="610" cy="465" r="6"/>
+<path d="m610 459 37-66M610 471v189"/>
+<!-- Potentiometer resistor with center wiper leading to A0. -->
+<circle cx="990" cy="165" r="8"/><path d="M990 173v143"/>
+<path d="M990 316l-12 10 24 17-24 17 24 17-24 17 24 17-24 17 12 10v222"/>
+<path d="M1115 377H1002m12-9-12 9 12 9"/>
+<circle cx="1123" cy="377" r="8"/>
+<!-- Shared ground rail and ground symbol. -->
+<path d="M210 660h780M610 660v53m-44 0h88m-72 14h56m-42 14h28"/>
+<circle cx="610" cy="660" r="5" fill="#17242d"/>
+</g>
+<g fill="#17242d" font-family="Chalkboard SE, Comic Sans MS, cursive" font-size="30">
+<text x="155" y="130">Pin 9 ~</text><text x="550" y="130">Pin 2</text><text x="958" y="130">5 V</text>
+<text x="260" y="288">330 Ω</text><text x="280" y="437">LED</text><text x="280" y="474">Blue</text>
+<text x="676" y="425">Button</text><text x="810" y="371">10 kΩ</text><text x="1140" y="387">A0</text>
+<text x="922" y="503" font-size="24">Potentiometer</text><text x="560" y="792">GND</text>
+<text x="478" y="228" font-size="22">INPUT_PULLUP</text><text x="475" y="260" font-size="20">(inside Arduino)</text>
+</g>
+</svg>

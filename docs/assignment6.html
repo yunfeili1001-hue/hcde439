@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111312">
+<meta name="description" content="Hana Li's HCDE 439 A6: a bidirectional Arduino and p5.js light controller using Web Serial.">
+<title>Light Studio | Hana Li · HCDE 439 A6</title>
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="a6.css?v=6">
+</head>
+<body class="detail-page">
+<main>
+<section class="project-hero" aria-labelledby="page-title">
+<a class="back-link" href="index.html" aria-label="Back to homepage">←</a>
+<div class="project-hero__inner">
+<div class="project-hero__copy"><p class="eyebrow">HCDE 439 · Assignment 06 · Hana Li</p><h1 id="page-title">Light<br>Studio.</h1><p class="project-hero__intro">Assignment 6: Talking to the web!</p><a class="studio-link" href="lighting/index.html">Open Light Studio</a></div>
+
+</div>
+</section>
+<section id="circuit" class="project-section project-section--paper" aria-labelledby="circuit-title">
+<div class="project-section__heading"><p class="section-number">01</p><div><p class="eyebrow eyebrow--dark">Physical build</p><h2 id="circuit-title">Schematic &amp; physical circuit</h2></div></div>
+<div class="interaction-grid"><figure class="project-figure"><img src="assets/a6-light-studio/schematic.svg?v=4" alt="Schematic: D2 button to ground with internal pull-up, potentiometer wiper to A0, and D9 through a current-limiting resistor and blue LED to ground"><figcaption>The firmware assigns D2 to the button with INPUT_PULLUP, A0 to the potentiometer, and D9 to the LED PWM output. Pressing the button connects D2 to ground. The potentiometer’s outer terminals connect to 5 V and ground. The circuit uses a 330 Ω LED series resistor and a 10 kΩ potentiometer. The resistor limits LED current; the potentiometer provides a variable voltage at A0.</figcaption></figure><figure class="project-figure"><img src="assets/a6-light-studio/circuit.jpg" width="1350" height="1800" loading="lazy" alt="Photograph of the USB-connected ELEGOO Uno R3, breadboard, illuminated blue LED, push button, potentiometer, and laptop showing Light Studio"><figcaption>The Arduino connects to the laptop over USB. The push button and potentiometer provide physical inputs, while the blue LED provides visible output. Keeping the circuit and webpage together makes it possible to compare the physical light with the virtual bulb. The components share the Arduino ground reference.</figcaption></figure></div>
+</section>
+<section id="operation" class="project-section project-section--dark" aria-labelledby="operation-title">
+<div class="project-section__heading"><p class="section-number">02</p><div><p class="eyebrow">Operation</p><h2 id="operation-title">Circuit operation</h2></div></div>
+<div class="media-copy"><figure class="project-figure project-figure--dark"><video class="a6-demo" controls playsinline preload="metadata" poster="assets/a6-light-studio/poster.jpg" aria-label="Recorded demonstration of the Arduino light circuit and connected Light Studio webpage"><source src="assets/a6-light-studio/demo.mp4" type="video/mp4">Your browser does not support embedded video playback.</video><figcaption>Recorded operation of the assembled circuit with the Light Studio webpage visible in the same frame. The physical LED and virtual bulb show the light state as the controls are operated. The webpage also displays the received brightness and input readings.</figcaption></figure></div><p class="a6-operation-copy">The physical button toggles LED power and the potentiometer adjusts brightness; both update the webpage. The webpage power switch sends ON or OFF, and its slider sends B:0–255 commands back to the Arduino. Web Serial runs at 9600 baud.</p>
+</section>
+<section id="code" class="code-section a6-code-section" aria-labelledby="code-title">
+<div class="code-section__intro"><h2 id="code-title">Code</h2></div>
+<div class="a6-code-content"><h3>p5.js + Web Serial</h3>
+<pre class="code-block"><code><span class="code-comment">// Keep references to the controls in one place.</span>
+const ui = Object.fromEntries([&#x27;connect&#x27;,&#x27;status&#x27;,&#x27;power&#x27;,&#x27;brightness&#x27;,&#x27;percent&#x27;,&#x27;led&#x27;,&#x27;pwm&#x27;,&#x27;button-state&#x27;,&#x27;pot&#x27;,&#x27;lamp&#x27;].map(id =&gt; [id, document.getElementById(id)]));
+<span class="code-comment">// Store the most recently confirmed hardware state.</span>
+let state = {button:0, pot:0, ledOn:0, brightness:0};
+<span class="code-comment">// Track the active connection and its stream locks.</span>
+let session = null;
+<span class="code-comment">// Prevent overlapping connect and disconnect operations.</span>
+let busy = false;
+<span class="code-comment">// Avoid replacing the slider thumb while the user is dragging it.</span>
+let dragging = false;
+<span class="code-comment">// Remember when valid telemetry last arrived.</span>
+let lastData = 0;
+<span class="code-comment">// Track whether hardware controls can safely send commands.</span>
+let ready = false;
+<span class="code-comment">// Hold the latest slider command so rapid input is coalesced.</span>
+let pendingBrightness = null;
+<span class="code-comment">// Track the short slider throttle timer.</span>
+let sliderTimer = null;
+<span class="code-comment">// Size the p5 canvas from its responsive container.</span>
+function setup(){
+<span class="code-comment">  // Create the canvas inside the lamp panel.</span>
+  const canvas = createCanvas(ui.lamp.clientWidth, ui.lamp.clientHeight);
+<span class="code-comment">  // Attach p5&#x27;s canvas to the intended container.</span>
+  canvas.parent(&#x27;lamp&#x27;);
+<span class="code-comment">  // Use a modest frame rate for a simple light visualization.</span>
+  frameRate(30);
+<span class="code-comment">  // Resize whenever the panel changes dimensions.</span>
+  new ResizeObserver(() =&gt; resizeCanvas(ui.lamp.clientWidth, ui.lamp.clientHeight)).observe(ui.lamp);
+}
+<span class="code-comment">// Render the virtual bulb continuously from confirmed Arduino state.</span>
+function draw(){
+<span class="code-comment">  // Clear the previous frame.</span>
+  background(&#x27;#121b21&#x27;);
+<span class="code-comment">  // Normalize geometry for both narrow and wide layouts.</span>
+  const unit = Math.min(width / 460, height / 380);
+<span class="code-comment">  // Calculate emitted intensity only when live data confirms power is on.</span>
+  const intensity = ready &amp;&amp; state.ledOn ? state.brightness / 255 : 0;
+<span class="code-comment">  // Center the illustration in the panel.</span>
+  translate(width/2, height/2 - 20*unit);
+<span class="code-comment">  // Remove outlines from the soft background glow.</span>
+  noStroke();
+<span class="code-comment">  // Draw layered translucent circles for the light halo.</span>
+  for(let radius=170; radius&gt;55; radius-=5){fill(255,194,73, intensity*5); circle(0,0,radius*2*unit);}
+<span class="code-comment">  // Outline the bulb body.</span>
+  stroke(intensity ? &#x27;#f6c766&#x27; : &#x27;#66808b&#x27;);
+<span class="code-comment">  // Scale the bulb outline consistently.</span>
+  strokeWeight(3*unit);
+<span class="code-comment">  // Fill the bulb according to actual emitted brightness.</span>
+  fill(lerpColor(color(&#x27;#25343e&#x27;),color(&#x27;#ffe2a0&#x27;),intensity));
+<span class="code-comment">  // Draw the glass envelope.</span>
+  circle(0,-16*unit,116*unit);
+<span class="code-comment">  // Draw the neck of the bulb.</span>
+  rect(-25*unit,32*unit,50*unit,30*unit,8*unit);
+<span class="code-comment">  // Draw the metal socket.</span>
+  fill(&#x27;#617782&#x27;);
+<span class="code-comment">  // Use a subtle socket outline.</span>
+  stroke(&#x27;#a5b6bd&#x27;);
+<span class="code-comment">  // Draw a rounded socket base.</span>
+  rect(-25*unit,62*unit,50*unit,30*unit,6*unit);
+<span class="code-comment">  // Add socket ridges.</span>
+  for(let y=68;y&lt;90;y+=8){line(-21*unit,y*unit,21*unit,y*unit);}
+<span class="code-comment">  // Style the status caption.</span>
+  noStroke(); fill(&#x27;#c2d2d8&#x27;); textAlign(CENTER,CENTER); textSize(15*unit);
+<span class="code-comment">  // Display the confirmed emitted-light state.</span>
+  text(!ready ? &#x27;AWAITING CONNECTION&#x27; : intensity ? &#x27;LIGHT IS ON&#x27; : &#x27;LIGHT IS OFF&#x27;,0,132*unit);
+}
+<span class="code-comment">// Enable controls only while receiving valid hardware state.</span>
+function setReady(value){ready=value;ui.power.disabled=!value;ui.brightness.disabled=!value;}
+<span class="code-comment">// Render telemetry without issuing any outgoing commands.</span>
+function render(){
+<span class="code-comment">  // Reflect the confirmed power state for assistive technology.</span>
+  ui.power.setAttribute(&#x27;aria-checked&#x27;,String(Boolean(state.ledOn)));
+<span class="code-comment">  // Label the switch with its confirmed state.</span>
+  ui.power.textContent=state.ledOn?&#x27;ON&#x27;:&#x27;OFF&#x27;;
+<span class="code-comment">  // Preserve a slider gesture until the user releases the thumb.</span>
+  if(!dragging){ui.brightness.value=state.brightness;ui.percent.textContent=Math.round(state.brightness/255*100)+&#x27;%&#x27;;}
+<span class="code-comment">  // Show the LED power flag independently of PWM intensity.</span>
+  ui.led.textContent=state.ledOn?&#x27;ON&#x27;:&#x27;OFF&#x27;;
+<span class="code-comment">  // Show the exact PWM value.</span>
+  ui.pwm.textContent=state.brightness+&#x27; / 255&#x27;;
+<span class="code-comment">  // Show the physical button&#x27;s active-high pressed state.</span>
+  ui[&#x27;button-state&#x27;].textContent=state.button?&#x27;Pressed&#x27;:&#x27;Released&#x27;;
+<span class="code-comment">  // Show the raw analog potentiometer value.</span>
+  ui.pot.textContent=state.pot+&#x27; / 1023&#x27;;
+<span class="code-comment">  // Describe the visual bulb for screen readers.</span>
+  ui.lamp.setAttribute(&#x27;aria-label&#x27;,`Virtual bulb: ${state.ledOn?&#x27;on&#x27;:&#x27;off&#x27;}, brightness ${state.brightness} of 255`);
+}
+<span class="code-comment">// Accept only complete, valid four-integer firmware records.</span>
+function parseLine(line){
+<span class="code-comment">  // Ignore boot messages, empty lines, and malformed records.</span>
+  if(!/^\s*[01]\s*,\s*\d+\s*,\s*[01]\s*,\s*\d+\s*$/.test(line))return false;
+<span class="code-comment">  // Convert each CSV field into an integer.</span>
+  const [button,pot,ledOn,brightness]=line.split(&#x27;,&#x27;).map(Number);
+<span class="code-comment">  // Reject out-of-range analog and PWM values.</span>
+  if(pot&gt;1023||brightness&gt;255)return false;
+<span class="code-comment">  // Replace the confirmed state atomically.</span>
+  state={button,pot,ledOn,brightness};
+<span class="code-comment">  // Record data freshness for the connection watchdog.</span>
+  lastData=Date.now();
+<span class="code-comment">  // Enable the UI after the board has responded.</span>
+  setReady(true);
+<span class="code-comment">  // Announce the live serial connection.</span>
+  ui.status.textContent=&#x27;Connected · Receiving Arduino data at 9600 baud&#x27;;
+<span class="code-comment">  // Synchronize all controls with the board.</span>
+  render();
+<span class="code-comment">  // Report success for validation.</span>
+  return true;
+}
+<span class="code-comment">// Read arbitrary serial chunks and reconstruct newline-delimited records.</span>
+async function readSerial(active){
+<span class="code-comment">  // Decode UTF-8 incrementally across serial chunks.</span>
+  const decoder=new TextDecoder();
+<span class="code-comment">  // Preserve incomplete records between reads.</span>
+  let buffer=&#x27;&#x27;;
+<span class="code-comment">  // Keep a useful message when a cable is unplugged or reading fails.</span>
+  let reason=&#x27;Disconnected · Connect your Arduino to begin.&#x27;;
+<span class="code-comment">  // Attempt the serial operation and handle failures below.</span>
+  try{
+<span class="code-comment">    // Continue until the session is intentionally stopped.</span>
+    while(!active.closing){
+<span class="code-comment">      // Wait for the next bytes from the board.</span>
+      const {value,done}=await active.reader.read();
+<span class="code-comment">      // Stop cleanly when the serial stream closes.</span>
+      if(done)break;
+<span class="code-comment">      // Append decoded bytes without dropping partial characters.</span>
+      buffer+=decoder.decode(value,{stream:true});
+<span class="code-comment">      // Extract each complete line while retaining its unfinished tail.</span>
+      let end;
+<span class="code-comment">      // Handle multiple records in a single USB packet.</span>
+      while((end=buffer.indexOf(&#x27;\n&#x27;))&gt;=0){parseLine(buffer.slice(0,end).trim());buffer=buffer.slice(end+1);}
+<span class="code-comment">      // Limit memory if a device sends data without newline delimiters.</span>
+      if(buffer.length&gt;4096)buffer=&#x27;&#x27;;
+    }
+<span class="code-comment">  // Handle an error from the preceding serial operation.</span>
+  }catch(error){
+<span class="code-comment">    // Show unexpected read failures but suppress deliberate cancellation.</span>
+    if(!active.closing)reason=&#x27;Connection lost · &#x27;+error.message;
+<span class="code-comment">  // Release resources or restore controls regardless of the outcome.</span>
+  }finally{
+<span class="code-comment">    // Release the reader before closing the serial port.</span>
+    active.reader.releaseLock();
+<span class="code-comment">    // Close remaining resources even after unexpected disconnection.</span>
+    await cleanup(active,reason);
+  }
+}
+<span class="code-comment">// Release one connection&#x27;s resources exactly once.</span>
+async function cleanup(active,message){
+<span class="code-comment">  // Share cleanup work between read failures and manual disconnects.</span>
+  if(active.cleanup)return active.cleanup;
+<span class="code-comment">  // Mark the session closed before waiting on outstanding writes.</span>
+  active.closing=true;
+<span class="code-comment">  // Store the cleanup promise to prevent duplicate release operations.</span>
+  active.cleanup=(async()=&gt;{
+<span class="code-comment">    // Discard unsent slider gestures on disconnect.</span>
+    clearTimeout(sliderTimer);pendingBrightness=null;
+<span class="code-comment">    // Wait for already queued serial writes to settle.</span>
+    await active.queue.catch(()=&gt;{});
+<span class="code-comment">    // Release the output stream lock.</span>
+    active.writer.releaseLock();
+<span class="code-comment">    // Attempt to close the physical serial port.</span>
+    try{await active.port.close();}catch(error){console.debug(&#x27;Port already closed&#x27;,error);}
+<span class="code-comment">    // Clear the UI only when this is still the current session.</span>
+    if(session===active){session=null;setReady(false);ui.connect.textContent=&#x27;Connect Arduino&#x27;;ui.status.textContent=message;ui.lamp.setAttribute(&#x27;aria-label&#x27;,&#x27;Virtual bulb: disconnected&#x27;);}
+<span class="code-comment">  // Start the asynchronous cleanup immediately.</span>
+  })();
+<span class="code-comment">  // Allow callers to await completion.</span>
+  return active.cleanup;
+}
+<span class="code-comment">// Queue commands so concurrent slider and power actions cannot interleave bytes.</span>
+function send(command){
+<span class="code-comment">  // Capture the current session before asynchronous work begins.</span>
+  const active=session;
+<span class="code-comment">  // Ignore commands without a healthy, live connection.</span>
+  if(!active||active.closing||!ready)return;
+<span class="code-comment">  // Add exactly one newline as required by the firmware parser.</span>
+  active.queue=active.queue.then(()=&gt;active.closing?undefined:active.writer.write(new TextEncoder().encode(command+&#x27;\n&#x27;)));
+<span class="code-comment">  // Stop a failed connection and let the read loop finish cleanup.</span>
+  active.queue.catch(error=&gt;{ui.status.textContent=&#x27;Serial write failed · &#x27;+error.message;setReady(false);active.closing=true;active.reader.cancel().catch(()=&gt;{});});
+}
+<span class="code-comment">// Connect or disconnect only in response to the user&#x27;s button click.</span>
+ui.connect.addEventListener(&#x27;click&#x27;,async()=&gt;{
+<span class="code-comment">  // Ignore duplicate clicks while the operation is pending.</span>
+  if(busy)return;
+<span class="code-comment">  // Disable the connection button until the operation finishes.</span>
+  busy=true;ui.connect.disabled=true;
+<span class="code-comment">  // Keep a port reference for failed-open cleanup.</span>
+  let port;
+<span class="code-comment">  // Attempt the serial operation and handle failures below.</span>
+  try{
+<span class="code-comment">    // Cancel the reader to release a currently open connection.</span>
+    if(session){const active=session;active.closing=true;await active.reader.cancel();await active.readTask;return;}
+<span class="code-comment">    // Open the browser&#x27;s native serial-port chooser.</span>
+    port=await navigator.serial.requestPort();
+<span class="code-comment">    // Match the already-tested Arduino firmware baud rate.</span>
+    await port.open({baudRate:9600});
+<span class="code-comment">    // Acquire one input reader and one output writer for this session.</span>
+    const active={port,reader:port.readable.getReader(),writer:port.writable.getWriter(),queue:Promise.resolve(),closing:false};
+<span class="code-comment">    // Remember the active connection for UI events.</span>
+    session=active;lastData=Date.now();
+<span class="code-comment">    // Let the user disconnect while the Arduino resets after opening USB.</span>
+    ui.connect.textContent=&#x27;Disconnect&#x27;;
+<span class="code-comment">    // Wait for the first valid firmware record before enabling controls.</span>
+    ui.status.textContent=&#x27;Connected · Waiting for Arduino data…&#x27;;
+<span class="code-comment">    // Run the serial reader in the background.</span>
+    active.readTask=readSerial(active);
+<span class="code-comment">  // Handle an error from the preceding serial operation.</span>
+  }catch(error){
+<span class="code-comment">    // Close a partially opened port when connection setup fails.</span>
+    if(port&amp;&amp;!session){try{await port.close();}catch{}}
+<span class="code-comment">    // Distinguish a dismissed chooser from a real connection error.</span>
+    ui.status.textContent=error.name===&#x27;NotFoundError&#x27;?&#x27;No port selected · Click Connect Arduino to try again.&#x27;:&#x27;Unable to connect · &#x27;+error.message;
+<span class="code-comment">  // Release resources or restore controls regardless of the outcome.</span>
+  }finally{
+<span class="code-comment">    // Restore the connection button after success or failure.</span>
+    busy=false;ui.connect.disabled=false;
+  }
+<span class="code-comment">// Finish registering this event handler.</span>
+});
+<span class="code-comment">// Send explicit power commands based on confirmed Arduino state.</span>
+ui.power.addEventListener(&#x27;click&#x27;,()=&gt;send(state.ledOn?&#x27;OFF&#x27;:&#x27;ON&#x27;));
+<span class="code-comment">// Mark the beginning of a pointer-driven slider gesture.</span>
+ui.brightness.addEventListener(&#x27;pointerdown&#x27;,()=&gt;{dragging=true;});
+<span class="code-comment">// Release the gesture even when the pointer leaves the slider.</span>
+window.addEventListener(&#x27;pointerup&#x27;,()=&gt;{dragging=false;});
+<span class="code-comment">// Release cancelled touch gestures as well.</span>
+window.addEventListener(&#x27;pointercancel&#x27;,()=&gt;{dragging=false;});
+<span class="code-comment">// Send the newest brightness value at most every 50 milliseconds.</span>
+ui.brightness.addEventListener(&#x27;input&#x27;,()=&gt;{
+<span class="code-comment">  // Read a bounded integer from the native range input.</span>
+  pendingBrightness=Math.max(0,Math.min(255,Math.round(Number(ui.brightness.value))));
+<span class="code-comment">  // Give immediate visual feedback while waiting for hardware confirmation.</span>
+  ui.percent.textContent=Math.round(pendingBrightness/255*100)+&#x27;%&#x27;;
+<span class="code-comment">  // Schedule one coalesced command instead of a write for every pixel moved.</span>
+  if(!sliderTimer)sliderTimer=setTimeout(()=&gt;{sliderTimer=null;if(pendingBrightness!==null){send(&#x27;B:&#x27;+pendingBrightness);pendingBrightness=null;}},50);
+<span class="code-comment">// Finish registering this event handler.</span>
+});
+<span class="code-comment">// Flush the final slider value for both keyboard and pointer input.</span>
+ui.brightness.addEventListener(&#x27;change&#x27;,()=&gt;{dragging=false;clearTimeout(sliderTimer);sliderTimer=null;pendingBrightness=null;send(&#x27;B:&#x27;+ui.brightness.value);});
+<span class="code-comment">// Detect a silent board rather than presenting stale values as live data.</span>
+setInterval(()=&gt;{if(session&amp;&amp;!session.closing&amp;&amp;Date.now()-lastData&gt;4000){setReady(false);ui.status.textContent=&#x27;Connected · No recent data. Check the firmware and 9600 baud setting.&#x27;;}},1000);
+<span class="code-comment">// Explain unsupported browser contexts before the user tries to connect.</span>
+if(!(&#x27;serial&#x27; in navigator)||!window.isSecureContext){ui.connect.disabled=true;ui.status.textContent=&#x27;Web Serial unavailable · Open in desktop Chrome or Edge using localhost or HTTPS.&#x27;;}</code></pre>
+<div class="a6-firmware"><h3>Arduino code</h3><pre class="code-block"><code>// Set the button input pin.
+const int buttonPin = 2;
+
+// Set the potentiometer analog input pin.
+const int potPin = A0;
+
+// Set the LED PWM output pin.
+const int ledPin = 9;
+
+// Store the current LED power state.
+bool ledOn = false;
+
+// Store the LED brightness from 0 to 255.
+int brightness = 128;
+
+// Store the previous potentiometer reading.
+int lastPotValue = 0;
+
+// Store the last raw button reading.
+int lastButtonReading = HIGH;
+
+// Store the stable button state.
+int buttonState = HIGH;
+
+// Store the time of the last button change.
+unsigned long lastDebounceTime = 0;
+
+// Set the debounce interval to 35 milliseconds.
+const unsigned long debounceDelay = 35;
+
+// Store the time of the last serial update.
+unsigned long lastSendTime = 0;
+
+// Initialize the Arduino.
+void setup() {
+
+  // Configure the button with an internal pull-up resistor.
+  pinMode(buttonPin, INPUT_PULLUP);
+
+  // Configure the potentiometer pin as an input.
+  pinMode(potPin, INPUT);
+
+  // Configure the LED pin as an output.
+  pinMode(ledPin, OUTPUT);
+
+  // Start serial communication at 9600 baud.
+  Serial.begin(9600);
+
+  // Limit the serial reading timeout.
+  Serial.setTimeout(30);
+
+  // Read the initial potentiometer position.
+  lastPotValue = analogRead(potPin);
+
+  // Convert the initial reading into a PWM value.
+  brightness = map(lastPotValue, 0, 1023, 0, 255);
+
+  // Turn off the LED at startup.
+  analogWrite(ledPin, 0);
+}
+
+// Run the main program continuously.
+void loop() {
+
+  // Read the current button state.
+  int reading = digitalRead(buttonPin);
+
+  // Detect a change in the raw button reading.
+  if (reading != lastButtonReading) {
+
+    // Restart the debounce timer.
+    lastDebounceTime = millis();
+  }
+
+  // Check whether the button reading is stable.
+  if (millis() - lastDebounceTime &gt;= debounceDelay) {
+
+    // Detect a change in the stable button state.
+    if (reading != buttonState) {
+
+      // Update the stable button state.
+      buttonState = reading;
+
+      // Check whether the button has been pressed.
+      if (buttonState == LOW) {
+
+        // Toggle the LED between on and off.
+        ledOn = !ledOn;
+      }
+    }
+  }
+
+  // Save the current raw button reading.
+  lastButtonReading = reading;
+
+  // Read the potentiometer from 0 to 1023.
+  int potValue = analogRead(potPin);
+
+  // Ignore small fluctuations in the analog reading.
+  if (abs(potValue - lastPotValue) &gt;= 8) {
+
+    // Convert the 10-bit reading into an 8-bit PWM value.
+    brightness = map(potValue, 0, 1023, 0, 255);
+
+    // Save the new potentiometer position.
+    lastPotValue = potValue;
+  }
+
+  // Check whether a command has arrived from the webpage.
+  if (Serial.available() &gt; 0) {
+
+    // Read the command until a newline is received.
+    String command = Serial.readStringUntil(&#x27;\n&#x27;);
+
+    // Remove unnecessary whitespace.
+    command.trim();
+
+    // Check for the turn-on command.
+    if (command == &quot;ON&quot;) {
+
+      // Turn on the LED.
+      ledOn = true;
+    }
+
+    // Check for the turn-off command.
+    else if (command == &quot;OFF&quot;) {
+
+      // Turn off the LED.
+      ledOn = false;
+    }
+
+    // Check for a brightness command.
+    else if (command.startsWith(&quot;B:&quot;)) {
+
+      // Extract and limit the brightness to the PWM range.
+      brightness = constrain(command.substring(2).toInt(), 0, 255);
+    }
+  }
+
+  // Apply the selected brightness when the LED is on.
+  if (ledOn) {
+
+    // Control the LED brightness using PWM.
+    analogWrite(ledPin, brightness);
+  }
+
+  // Check whether the LED should be off.
+  else {
+
+    // Set the PWM output to zero.
+    analogWrite(ledPin, 0);
+  }
+
+  // Send updated data every 100 milliseconds.
+  if (millis() - lastSendTime &gt;= 100) {
+
+    // Send the physical button state.
+    Serial.print(buttonState == LOW ? 1 : 0);
+
+    // Separate the data values with a comma.
+    Serial.print(&quot;,&quot;);
+
+    // Send the raw potentiometer reading.
+    Serial.print(potValue);
+
+    // Separate the data values with a comma.
+    Serial.print(&quot;,&quot;);
+
+    // Send the current LED power state.
+    Serial.print(ledOn ? 1 : 0);
+
+    // Separate the data values with a comma.
+    Serial.print(&quot;,&quot;);
+
+    // Send the current LED brightness.
+    Serial.println(brightness);
+
+    // Update the serial transmission timer.
+    lastSendTime = millis();
+  }
+}</code></pre></div>
+</div>
+</section>
+<section id="calculations" class="project-section project-section--dark" aria-labelledby="calculation-title">
+<div class="project-section__heading"><p class="section-number">03</p><div><p class="eyebrow">Calculations</p><h2 id="calculation-title">Calculations</h2></div></div>
+<div class="calculation-grid"><article><h3>Analog reading to PWM</h3><p>The Uno reads A0 as a 10-bit value from 0 to 1023. The firmware converts this to an 8-bit PWM value from 0 to 255:</p><p class="formula">PWM = floor(potValue × 255 / 1023)</p><p>This is the integer mapping performed by map(potValue, 0, 1023, 0, 255). For example, 512 × 255 / 1023 gives PWM 127 after integer truncation. The firmware updates brightness only when the potentiometer reading changes by at least 8 counts, reducing small fluctuations.</p></article><article><h3>PWM to webpage percentage</h3><p>The webpage calculates the displayed percentage from the received brightness value:</p><p class="formula">Percent = round(brightness / 255 × 100)</p><p>A brightness value of 128 displays as 50%. The virtual bulb uses brightness / 255 for its glow intensity when ledOn is 1, and zero when ledOn is 0. The 330 Ω series resistor limits physical LED current during PWM on pulses.</p></article></div>
+</section>
+
+
+</main>
+</body>
+</html>

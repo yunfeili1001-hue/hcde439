@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="1200" height="800" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#172129"><text x="60" y="65" font-size="32">Light Studio — circuit draft</text><text x="60" y="98" font-size="17">Known connections + wiring details to confirm before submission</text></g>
+<g fill="none" stroke="#253746" stroke-width="3" stroke-linejoin="round">
+<rect x="430" y="210" width="290" height="390" rx="8"/>
+<!-- Potentiometer supply and ground. -->
+<path d="M190 190v70m0 160v160h160"/>
+<path d="M190 260l-13 12 26 18-26 18 26 18-26 18 26 18-26 18 13 12v28"/>
+<path d="M430 340H235"/><path d="m250 331-15 9 15 9"/>
+<path d="M173 190h34m-27-12h20m-15-12h10"/>
+<path d="M335 580h30m-25 9h20m-15 9h10"/>
+<!-- LED series path. -->
+<path d="M720 280h80l10-12 15 24 15-24 15 24 15-24 10 12h85v45"/>
+<path d="M950 325h30l-15 28z"/><path d="M948 355h34m-17 0v75"/>
+<path d="M950 430h30m-25 9h20m-15 9h10"/>
+<path d="m987 330 19-19m-9 0h9v9m-13 27 19-19m-9 0h9v9"/>
+<!-- Button input is deliberately unresolved. -->
+<path d="M720 490h80" stroke-dasharray="8 6"/>
+<rect x="800" y="470" width="300" height="135" rx="8" stroke-dasharray="8 6"/>
+</g>
+<g font-family="Arial,sans-serif" fill="#172129" font-size="19">
+<text x="490" y="255" font-size="27">Arduino Uno</text><text x="448" y="346">A0</text><text x="610" y="287">PWM pin*</text><text x="600" y="496">Input pin*</text>
+<text x="135" y="150">+5 V</text><text x="65" y="465">Potentiometer</text><text x="65" y="492">outer pins: 5 V / GND</text><text x="65" y="519">center (wiper): A0</text><text x="287" y="322">Wiper</text><text x="315" y="630">GND</text>
+<text x="780" y="225">Series resistor*</text><text x="1000" y="380">LED</text><text x="990" y="407">anode → cathode</text><text x="940" y="480">GND</text>
+<text x="825" y="510">Push button input</text><text x="825" y="542" font-size="16">Confirm pull-up / pull-down wiring</text><text x="825" y="568" font-size="16">before drawing the final circuit.</text>
+<text x="475" y="550">USB to computer</text><text x="475" y="580" font-size="16">Web Serial · 9600 baud</text>
+<text x="60" y="700" font-size="18">* Pending: LED PWM pin, series-resistor value, button pin and pull-up / pull-down arrangement.</text><text x="60" y="735" font-size="18">All GND connections share Arduino ground. This draft is not yet the final as-built schematic.</text>
+</g></svg>
