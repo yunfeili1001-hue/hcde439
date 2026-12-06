@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WildGuard</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <span class="name">WildGuard</span>
+    <button id="connectButton" type="button" disabled>Connect Arduino</button>
+  </header>
+  <main>
+    <p id="mode" class="mode">ANIMAL CROSSING ALERT</p>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h1 id="messageTitle">Please be aware of your surroundings.</h1>
+      <p id="messageText" class="message">Connect your Arduino to start.</p>
+    </div>
+  </main>
+  <p id="connectionStatus" class="connection" role="status">Not connected</p>
+  <noscript>This page needs JavaScript to receive Arduino data.</noscript>
+</body>
+</html>

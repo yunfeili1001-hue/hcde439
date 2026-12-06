@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">WildGuard circuit schematic</title><desc id="desc">An Arduino Uno connects to an HC-SR04 on D7 and D8, a photoresistor and 10 kiloohm divider on A0, and two independent 220 ohm LED branches on D3 and D4. All ground symbols connect to Arduino ground. USB provides power and serial data.</desc>
+<rect width="1600" height="1100" fill="white"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#16201a;font-size:24px}.small{font-size:21px;fill:#58645d}.wire{fill:none;stroke:#16201a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.device{fill:#f1f4f0;stroke:#16201a;stroke-width:2}.power{fill:#96402d}.node{fill:#16201a}</style>
+<text x="70" y="60" style="font-size:34px;font-weight:bold">WildGuard / circuit schematic</text>
+<text x="70" y="105" class="small">Arduino Uno · 5 V logic · USB power and serial data</text>
+<rect class="device" x="80" y="260" width="300" height="590" rx="8"/>
+<text x="115" y="220" style="font-size:28px">Arduino Uno</text>
+<text x="110" y="810" class="small">USB → computer</text>
+<path class="wire" d="M380 320H440V285M380 380H440V405"/>
+<text x="305" y="328">5V</text><text x="290" y="388">GND</text><text x="405" y="270" class="power">+5V</text>
+<path class="wire" d="M420 405H460M427 415H453M434 425H446"/>
+<rect class="device" x="600" y="180" width="380" height="180" rx="8"/>
+<text x="718" y="222" style="font-size:28px">HC-SR04</text>
+<text x="620" y="258">TRIG</text><text x="620" y="318">ECHO</text>
+<text x="832" y="258" class="small">Distance input</text>
+<path class="wire" d="M790 180V145M790 360V400M770 400H810M777 410H803M784 420H796"/>
+<text x="760" y="130" class="power">+5V</text>
+<text x="315" y="468">D7</text><text x="315" y="528">D8</text>
+<path class="wire" d="M380 460H500V250H600M380 520H550V310H600"/>
+<text x="1155" y="120" class="power">+5V</text>
+<path class="wire" d="M1250 115V160M1250 240V365M1250 435V480M1230 480H1270M1237 490H1263M1244 500H1256"/>
+<circle class="wire" cx="1250" cy="200" r="40"/>
+<path class="wire" d="M1250 170l-12 7 24 10-24 10 24 10-24 10 12 13M1172 149l42 34m-17-3 17 3-5-16M1185 131l42 34m-17-3 17 3-5-16"/>
+<text x="1310" y="195">Photoresistor</text><text x="1310" y="225" class="small">Light input</text>
+<path class="wire" d="M1250 365l-12 7 24 10-24 10 24 10-24 10 24 10-12 13"/>
+<text x="1310" y="395">R3 · 10 kΩ</text>
+<circle class="node" cx="1250" cy="330" r="6"/>
+<path class="wire" d="M380 600H1100V330H1250"/>
+<text x="315" y="608">A0</text><text x="760" y="580" class="small">Divider junction → analog input</text>
+<text x="315" y="708">D3</text><path class="wire" d="M380 700H620"/>
+<rect class="wire" x="620" y="688" width="100" height="24"/>
+<path class="wire" d="M720 700H810M810 682L842 700L810 718ZM845 679V721M845 700H960V740M940 740H980M947 750H973M954 760H966M825 672l22-22m-12 0h12v12M846 679l22-22m-12 0h12v12"/>
+<text x="620" y="656">R1 · 220 Ω</text><text x="805" y="767">LED 1</text><text x="1060" y="705" class="small">Independent series resistor</text><text x="315" y="768">D4</text><path class="wire" d="M380 760H480V920H620"/>
+<rect class="wire" x="620" y="908" width="100" height="24"/>
+<path class="wire" d="M720 920H810M810 902L842 920L810 938ZM845 899V941M845 920H960V960M940 960H980M947 970H973M954 980H966M825 892l22-22m-12 0h12v12M846 899l22-22m-12 0h12v12"/>
+<text x="620" y="876">R2 · 220 Ω</text><text x="805" y="987">LED 2</text><text x="1060" y="925" class="small">Independent series resistor</text><path d="M70 1020H1530" stroke="#d5dcd6"/><text x="70" y="1065" class="small">All GND symbols are the same electrical net. Power comes from computer USB; no servo or external battery.</text></svg>

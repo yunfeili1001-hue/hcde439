@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111312"><meta name="description" content="WildGuard, Hana Li’s HCDE 439 final project: a cardboard animal-crossing alert prototype with distance and light sensing, LED warnings, and a connected webpage."><title>WildGuard · Final Project | Hana Li</title><link rel="stylesheet" href="style.css?v=7"><link rel="stylesheet" href="final-project.css?v=1"></head>
+<body class="detail-page wildguard-case">
+<a class="skip-link" href="#overview">Skip to project</a>
+<main>
+<header class="wg-hero">
+  <nav class="wg-top"><a href="index.html">All projects</a><span>Hana Li · HCDE 439</span></nav>
+  <div class="wg-hero__copy"><p class="eyebrow">Final project · Physical computing</p><h1>WildGuard.</h1><p class="wg-intro">A small prototype for a warning<br>that is hard to miss.</p><p class="wg-deck">Distance sensing, steady LEDs, and a screen that adapts to day and night.</p>
+  <div class="wg-actions"><a class="wg-button" href="#demo">Watch the demo</a><a class="wg-text-link" href="wildguard/index.html">Open the warning screen</a></div></div>
+  <figure class="wg-hero__image"><img src="assets/final-wildguard/hero.jpg" width="1600" height="900" alt="WildGuard cardboard enclosure with two yellow LEDs illuminated as a toy approaches; the laptop shows an animal-nearby warning"><figcaption>The physical prototype and its connected warning screen, recorded together.</figcaption></figure>
+</header>
+<nav class="wg-jump" aria-label="Project sections"><a href="#overview">Overview</a><a href="#demo">Demo</a><a href="#build">Build</a><a href="#implementation">How it works</a><a href="#code">Code</a><a href="#process">Process</a></nav>
+
+<section id="overview" class="wg-section">
+  <div class="wg-heading"><p class="eyebrow eyebrow--dark">The concept</p><h2>Notice the approach.<br>Change the warning.</h2></div>
+  <div class="wg-columns"><p class="wg-lead">WildGuard explores a roadside warning that responds when an animal approaches. A toy animal stands in for a real animal in this tabletop demonstration.</p><div class="wg-prose"><p>An ultrasonic sensor measures the distance to an object. When that object enters the nearby zone, two LEDs stay on and a connected webpage displays: “Animal nearby. Please be aware of your surroundings.” When the object leaves, the LEDs turn off and the screen returns to a general reminder.</p><p>A photoresistor selects the screen’s lighting mode: white background with black text for daytime, and black background with white text for nighttime. Both lighting modes use the same proximity warning.</p><p class="wg-note">The ultrasonic sensor detects objects, not animal identity. This is a classroom interaction prototype, not a road-ready detection system.</p></div></div>
+  <dl class="wg-io"><div><dt>Distance + light</dt><dd>Two input types: HC-SR04 ultrasonic sensor and photoresistor.</dd></div><div><dt>Light + screen</dt><dd>Two output forms: a pair of warning LEDs and a computer display.</dd></div><div><dt>One enclosure</dt><dd>Arduino and breadboard inside a cardboard box, with the ultrasonic sensor facing outward.</dd></div></dl>
+</section>
+
+<section id="demo" class="wg-section wg-dark">
+  <div class="wg-heading"><p class="eyebrow">The working prototype</p><h2>From an approach<br>to an alert.</h2></div>
+  <figure class="wg-figure"><video controls playsinline preload="metadata" poster="assets/final-wildguard/hero.jpg" aria-label="WildGuard demonstration: toy approaches, LEDs illuminate, the screen warns, and changing ambient light switches the screen theme"><source src="assets/final-wildguard/demo.mp4" type="video/mp4">Your browser does not support this video. <a href="assets/final-wildguard/demo.mp4">Download the demo</a>.</video><figcaption>Recorded demonstration of the actual build. The first part shows the dark screen and proximity warning; the second shows the light screen. The LEDs, toy, and laptop remain visible together.</figcaption></figure>
+  <div class="wg-columns wg-demo-copy"><div><h3>Try the interaction</h3><ol><li>Connect the Uno to a computer by USB and open the warning screen in Chrome or Edge.</li><li>Close Arduino Serial Monitor, click “Connect Arduino,” and select the Uno port.</li><li>Move the target into the sensor’s nearby zone. Observe the two LEDs and the screen together.</li><li>Move the target away, then change the light reaching the photoresistor to compare day and night.</li></ol><p><a class="wg-text-link" href="wildguard/index.html">Open the warning screen</a></p></div><div><h3>The four states</h3><div class="wg-table-wrap"><table><thead><tr><th>Lighting</th><th>Proximity</th><th>LEDs</th><th>Screen</th></tr></thead><tbody><tr><td>Day</td><td>Not nearby</td><td>Off</td><td>White background · reminder</td></tr><tr><td>Day</td><td>Nearby</td><td>Steady on</td><td>White background · animal alert</td></tr><tr><td>Night</td><td>Not nearby</td><td>Off</td><td>Black background · reminder</td></tr><tr><td>Night</td><td>Nearby</td><td>Steady on</td><td>Black background · animal alert</td></tr></tbody></table></div></div></div>
+  <div class="wg-gallery"><figure class="wg-figure"><img src="assets/final-wildguard/night.jpg" width="1600" height="900" loading="lazy" alt="Black background with white animal warning text and the two illuminated LEDs"><figcaption>Night mode: white warning text on a black background.</figcaption></figure><figure class="wg-figure"><img src="assets/final-wildguard/day.jpg" width="1600" height="900" loading="lazy" alt="White background with black animal warning text and the two illuminated LEDs"><figcaption>Day mode: black warning text on a white background.</figcaption></figure></div>
+</section>
+
+<section id="build" class="wg-section">
+  <div class="wg-heading"><p class="eyebrow eyebrow--dark">Physical build</p><h2>Inside the box.</h2></div>
+  <figure class="wg-figure"><img src="assets/final-wildguard/circuit.jpg" width="1600" height="900" loading="lazy" alt="Actual cardboard prototype with an opening exposing the breadboard and jumper wires, and the ultrasonic sensor mounted at the front"><figcaption>Actual prototype, photographed from the demonstration video. The front opening exposes the ultrasonic transducers; the top opening makes the breadboard and wiring visible. Covering or uncovering the top changes the light reaching the photoresistor.</figcaption></figure>
+  <div class="wg-columns wg-build-copy"><div><h3>Bill of materials</h3><div class="wg-table-wrap"><table><thead><tr><th>Part</th><th>Quantity</th><th>Role</th></tr></thead><tbody><tr><td>Arduino Uno / compatible Uno R3</td><td>1</td><td>Read sensors and drive LEDs</td></tr><tr><td>HC-SR04</td><td>1</td><td>Measure distance</td></tr><tr><td>Photoresistor</td><td>1</td><td>Measure ambient light</td></tr><tr><td>10 kΩ resistor</td><td>1</td><td>Photoresistor voltage divider</td></tr><tr><td>LEDs</td><td>2</td><td>Visible proximity warning</td></tr><tr><td>220 Ω resistors</td><td>2</td><td>One current limiter per LED</td></tr><tr><td>Breadboard + jumper wires</td><td>1 set</td><td>Electrical connections</td></tr><tr><td>USB data cable + computer</td><td>1 each</td><td>Power, serial connection, and screen</td></tr><tr><td>Cardboard box + card cover</td><td>1 set</td><td>Prototype enclosure</td></tr><tr><td>Toy animal</td><td>1</td><td>Demonstration target</td></tr></tbody></table></div></div><div class="wg-prose"><h3>Packaging the interaction</h3><p>I placed the circuit inside a cardboard box so the sensors, LEDs, and controller form one physical assembly. The ultrasonic sensor faces the approaching toy through the front of the box. The USB cable connects the prototype to the laptop for both power and data.</p><p>The top remains accessible for checking the wiring and changing illumination at the light sensor. This is a simple classroom enclosure; a more finished version could secure the cover and bring the LEDs to the outside face for easier viewing.</p><h3>Electrical choices</h3><p>The photoresistor connects from 5 V to the A0 node, with a 10 kΩ resistor from that node to ground. More light lowers the photoresistor’s resistance and raises the A0 reading.</p><p>Each LED has its own 220 Ω series resistor. For an assumed 2 V LED forward drop, the approximate current is (5 V − 2 V) / 220 Ω ≈ 14 mA per branch; the actual current depends on the LED and output voltage. The two LEDs are controlled separately at D3 and D4 but use the same on/off state.</p></div></div>
+  <figure class="wg-figure wg-diagram"><a href="assets/final-wildguard/schematic.svg" aria-label="Open full-size WildGuard circuit schematic"><img src="assets/final-wildguard/schematic.svg" width="1600" height="1100" loading="lazy" alt="Circuit schematic showing the Uno, HC-SR04, photoresistor voltage divider, and independent LED resistor branches"></a><figcaption>Circuit schematic. All ground symbols share the Uno’s ground. Computer USB supplies power and carries serial data.</figcaption></figure>
+  <figure class="wg-figure wg-diagram"><a href="assets/final-wildguard/wiring.svg" aria-label="Open full-size WildGuard breadboard wiring diagram"><img src="assets/final-wildguard/wiring.svg" loading="lazy" alt="Detailed breadboard wiring diagram for the final WildGuard distance sensor, photoresistor, and two LEDs"></a><figcaption>Breadboard wiring guide for the final LED-and-screen version. Click either diagram to inspect it at full size.</figcaption></figure>
+  <div class="wg-table-wrap wg-pin-table"><table><thead><tr><th>Connection</th><th>Uno pin / path</th></tr></thead><tbody><tr><td>HC-SR04 VCC / GND</td><td>5 V / common GND</td></tr><tr><td>HC-SR04 TRIG / ECHO</td><td>D7 / D8</td></tr><tr><td>Photoresistor divider junction</td><td>A0</td></tr><tr><td>LED 1</td><td>D3 → 220 Ω → LED anode; cathode → GND</td></tr><tr><td>LED 2</td><td>D4 → 220 Ω → LED anode; cathode → GND</td></tr><tr><td>Computer</td><td>Uno USB; no display wires on GPIO pins</td></tr></tbody></table></div>
+</section>
+
+<section id="implementation" class="wg-section wg-dark">
+  <div class="wg-heading"><p class="eyebrow">Technical implementation</p><h2>One state,<br>two visible outputs.</h2></div>
+  <div class="wg-flow" aria-label="System data flow"><div><span>Input</span><h3>Distance + light</h3><p>HC-SR04 and the A0 voltage divider</p></div><div><span>Digital logic</span><h3>Arduino Uno</h3><p>Proximity confirmation and lighting thresholds</p></div><div><span>Output</span><h3>LEDs + webpage</h3><p>D3 / D4 and USB serial at 9600 baud</p></div></div>
+  <div class="wg-columns"><article class="wg-prose"><h3>Distance and the steady warning</h3><p>The Uno sends a 10 μs trigger pulse to the HC-SR04 and measures the returning echo pulse. The firmware converts travel time to distance using distance in cm = echo duration in μs × 0.0343 / 2. The division by two accounts for the outward and return path.</p><p>The documented firmware samples about every 80 ms. Two consecutive valid readings at or below 3 cm confirm proximity. Both LEDs then stay on continuously; there is no blink timer.</p><p>Eight consecutive valid readings at or above 5 cm confirm departure and turn the LEDs off. Between 3 and 5 cm, the existing state is preserved to reduce rapid switching near the boundary. Short gaps in echoes also preserve the previous state. After two seconds without a valid echo, the LEDs turn off.</p></article><article class="wg-prose"><h3>Light and the screen theme</h3><p>The light divider is read about every 20 ms and smoothed with a moving weighted average: new value = (7 × previous value + current reading) / 8. A reading of 600 or higher selects day; 400 or lower selects night. The intermediate range keeps the previous mode.</p><p>Every 200 ms the Uno sends one JSON line with distance, light, day/night, proximity, LED state, and uptime. The webpage validates the fields, then renders the confirmed proximity message and the corresponding background color.</p><p>The browser uses Web Serial in desktop Chrome or Edge. The visitor chooses a USB port; opening the screen alone does not connect a device. Arduino Serial Monitor must be closed because it can occupy the same port.</p></article></div>
+  <pre class="wg-packet"><code>{"type":"wildguard","v":1,"distance_cm":2.5,"light":670,"day":true,"near":true,"led":true,"uptime_ms":4800}</code></pre><p class="wg-caption">Example packet format, not a captured measurement. The webpage reads one complete JSON object per line.</p>
+</section>
+
+<section id="code" class="wg-section wg-code">
+  <div class="wg-heading"><p class="eyebrow eyebrow--dark">Source code</p><h2>The complete implementation.</h2><p>The Arduino sketch below includes both setup() and loop(). The browser files are included in full, followed by their downloadable source.</p></div>
+  <div class="wg-source-links"><a href="assets/final-wildguard/wildguard-source.zip" download>Download all source files</a><a href="https://github.com/yunfeili1001-hue/hcde439/tree/main/docs/wildguard">View source on GitHub</a></div>
+  <details class="source-file" open><summary>Arduino firmware · complete sketch</summary><div class="source-file__bar"><a href="wildguard/firmware/WildGuardWeb/WildGuardWeb.ino" download>Download file</a></div><pre class="code-block"><code>// WildGuard v5: two sensor inputs, two LEDs, and a computer warning screen.
+// Upload to Arduino Uno / ELEGOO UNO R3. No extra libraries are required.
+
+const byte TRIG_PIN = 7;
+const byte ECHO_PIN = 8;
+const byte LIGHT_PIN = A0;
+const byte LED_1_PIN = 3;
+const byte LED_2_PIN = 4;
+
+// Calibrate these constants for the physical model.
+const float ENTER_CM = 3.0f;
+const float LEAVE_CM = 5.0f;
+const float MIN_VALID_CM = 2.0f;
+const float MAX_VALID_CM = 200.0f;
+const int NIGHT_THRESHOLD = 400;
+const int DAY_THRESHOLD = 600;
+
+const unsigned long DISTANCE_INTERVAL_MS = 80;
+const unsigned long ECHO_TIMEOUT_US = 18000;
+const unsigned long NO_ECHO_OFF_MS = 2000;
+const byte LEAVE_CONFIRM_READINGS = 8;
+const unsigned long LIGHT_INTERVAL_MS = 20;
+const unsigned long REPORT_INTERVAL_MS = 200;
+
+float distanceCm = -1.0f;
+int lightValue = 0;
+bool isDay = true;
+bool objectNear = false;
+bool ledOn = false;
+byte nearCount = 0;
+byte farCount = 0;
+
+unsigned long lastDistance = 0;
+unsigned long lastValidEcho = 0;
+unsigned long lastLight = 0;
+unsigned long lastReport = 0;
+
+float readDistanceCm() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  unsigned long duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
+  if (duration == 0) return -1.0f;
+
+  float cm = duration * 0.0343f / 2.0f;
+  if (cm &lt; MIN_VALID_CM || cm &gt; MAX_VALID_CM) return -1.0f;
+  return cm;
+}
+
+void updateProximity(unsigned long now) {
+  if (distanceCm &lt; 0) {
+    // Ignore short echo gaps; the loop clears prolonged missing echoes.
+    nearCount = farCount = 0;
+    return;
+  }
+
+  lastValidEcho = now;
+  if (distanceCm &lt;= ENTER_CM) {
+    farCount = 0;
+    if (nearCount &lt; 2) nearCount++;
+    if (nearCount &gt;= 2) objectNear = true;
+  } else if (distanceCm &gt;= LEAVE_CM) {
+    nearCount = 0;
+    if (farCount &lt; LEAVE_CONFIRM_READINGS) farCount++;
+    if (farCount &gt;= LEAVE_CONFIRM_READINGS) objectNear = false;
+  } else {
+    // Between the thresholds, keep the current proximity state.
+    nearCount = farCount = 0;
+  }
+}
+
+void updateLeds(unsigned long /* now */) {
+  // Keep both LEDs on while proximity is confirmed, and off otherwise.
+  ledOn = objectNear;
+  digitalWrite(LED_1_PIN, ledOn ? HIGH : LOW);
+  digitalWrite(LED_2_PIN, ledOn ? HIGH : LOW);
+}
+
+void reportFrame(unsigned long now) {
+  // One complete JSON object per line; never mix in plain debug messages.
+  Serial.print(F(&quot;{\&quot;type\&quot;:\&quot;wildguard\&quot;,\&quot;v\&quot;:1,\&quot;distance_cm\&quot;:&quot;));
+  if (distanceCm &lt; 0) Serial.print(F(&quot;null&quot;));
+  else Serial.print(distanceCm, 1);
+  Serial.print(F(&quot;,\&quot;light\&quot;:&quot;));
+  Serial.print(lightValue);
+  Serial.print(F(&quot;,\&quot;day\&quot;:&quot;));
+  Serial.print(isDay ? F(&quot;true&quot;) : F(&quot;false&quot;));
+  Serial.print(F(&quot;,\&quot;near\&quot;:&quot;));
+  Serial.print(objectNear ? F(&quot;true&quot;) : F(&quot;false&quot;));
+  Serial.print(F(&quot;,\&quot;led\&quot;:&quot;));
+  Serial.print(ledOn ? F(&quot;true&quot;) : F(&quot;false&quot;));
+  Serial.print(F(&quot;,\&quot;uptime_ms\&quot;:&quot;));
+  Serial.print(now);
+  Serial.println(F(&quot;}&quot;));
+}
+
+void setup() {
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(LIGHT_PIN, INPUT);
+  pinMode(LED_1_PIN, OUTPUT);
+  pinMode(LED_2_PIN, OUTPUT);
+  digitalWrite(TRIG_PIN, LOW);
+  digitalWrite(LED_1_PIN, LOW);
+  digitalWrite(LED_2_PIN, LOW);
+
+  lightValue = analogRead(LIGHT_PIN);
+  isDay = lightValue &gt;= (NIGHT_THRESHOLD + DAY_THRESHOLD) / 2;
+  Serial.begin(9600);
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  if (now - lastLight &gt;= LIGHT_INTERVAL_MS) {
+    lastLight = now;
+    lightValue = (lightValue * 7L + analogRead(LIGHT_PIN)) / 8;
+    if (lightValue &gt;= DAY_THRESHOLD) isDay = true;
+    else if (lightValue &lt;= NIGHT_THRESHOLD) isDay = false;
+  }
+
+  if (now - lastDistance &gt;= DISTANCE_INTERVAL_MS) {
+    lastDistance = now;
+    distanceCm = readDistanceCm();
+    // pulseIn can wait for up to 18 ms. Refresh time before storing timestamps.
+    now = millis();
+    updateProximity(now);
+  }
+
+  if (now - lastValidEcho &gt;= NO_ECHO_OFF_MS) {
+    objectNear = false;
+    nearCount = farCount = 0;
+  }
+
+  // Light changes the browser&#x27;s theme, not whether nearby objects trigger LEDs.
+  updateLeds(now);
+
+  if (now - lastReport &gt;= REPORT_INTERVAL_MS) {
+    lastReport = now;
+    reportFrame(now);
+  }
+}
+</code></pre></details>
+  <h3 class="wg-web-code-title">Webpage source</h3><details class="source-file" ><summary>app.mjs</summary><div class="source-file__bar"><a href="wildguard/app.mjs" download>Download file</a></div><pre class="code-block"><code>import { parseFrame, getDisplayState } from &#x27;./protocol.mjs&#x27;;
+import { SerialConnection } from &#x27;./serial.mjs&#x27;;
+
+const button = document.getElementById(&#x27;connectButton&#x27;);
+const mode = document.getElementById(&#x27;mode&#x27;);
+const title = document.getElementById(&#x27;messageTitle&#x27;);
+const message = document.getElementById(&#x27;messageText&#x27;);
+const status = document.getElementById(&#x27;connectionStatus&#x27;);
+const supported = &#x27;serial&#x27; in navigator &amp;&amp; window.isSecureContext;
+let connection = null;
+let selecting = false;
+let frame = null;
+let lastReceived = 0;
+let openedAt = 0;
+let notice = &#x27;&#x27;;
+
+function text(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function render() {
+  const now = performance.now();
+  const stale = frame &amp;&amp; now - lastReceived &gt; 3000;
+  let heading = &#x27;Please be aware of your surroundings.&#x27;;
+  let description = &#x27;Connect your Arduino to start.&#x27;;
+  let label = &#x27;ANIMAL CROSSING ALERT&#x27;;
+  let connectionText = notice || &#x27;Not connected&#x27;;
+
+  if (connection &amp;&amp; frame &amp;&amp; !stale) {
+    const display = getDisplayState(frame);
+    heading = display.title;
+    description = display.message;
+    label = frame.day ? &#x27;DAYTIME&#x27; : &#x27;NIGHTTIME&#x27;;
+    connectionText = &#x27;Arduino connected&#x27;;
+  } else if (connection &amp;&amp; stale) {
+    heading = &#x27;Sensor data interrupted&#x27;;
+    description = &#x27;Check the USB connection.&#x27;;
+    connectionText = &#x27;No recent data&#x27;;
+  } else if (connection) {
+    heading = &#x27;Waiting for sensor data&#x27;;
+    description = &#x27;Keep your Arduino connected by USB.&#x27;;
+    connectionText = openedAt &amp;&amp; now - openedAt &gt; 5000
+      ? &#x27;No compatible data. Upload WildGuardWeb.ino and reconnect.&#x27;
+      : &#x27;Port connected · waiting for data&#x27;;
+  }
+
+  document.documentElement.dataset.theme = frame?.day === false ? &#x27;night&#x27; : &#x27;day&#x27;;
+  text(mode, label);
+  text(title, heading);
+  text(message, description);
+  message.hidden = !description;
+  text(status, selecting ? &#x27;Select your Arduino port…&#x27; : connectionText);
+  text(button, selecting ? &#x27;Connecting…&#x27; : connection ? &#x27;Disconnect&#x27; : &#x27;Connect Arduino&#x27;);
+  button.disabled = selecting || !supported;
+}
+
+function errorMessage(error) {
+  if (error?.name === &#x27;NotFoundError&#x27;) return &#x27;No device selected. Click Connect Arduino to try again.&#x27;;
+  return &#x27;Connection failed. Close the Arduino Serial Monitor and check your USB cable.&#x27;;
+}
+
+button.addEventListener(&#x27;click&#x27;, async () =&gt; {
+  if (connection) {
+    const previous = connection;
+    connection = null;
+    frame = null;
+    notice = &#x27;Disconnected&#x27;;
+    render();
+    try { await previous.close(); } catch { notice = &#x27;Disconnected. Check the USB connection.&#x27;; }
+    render();
+    return;
+  }
+  if (selecting || !supported) return;
+  selecting = true;
+  frame = null;
+  notice = &#x27;&#x27;;
+  render();
+  let next;
+  let closeNotice = &#x27;&#x27;;
+  try {
+    const port = await navigator.serial.requestPort();
+    next = new SerialConnection(port, {
+      onLine(line) {
+        if (connection !== next) return;
+        const result = parseFrame(line);
+        if (!result.ok) return;
+        frame = result.frame;
+        lastReceived = performance.now();
+        render();
+      },
+      onError(error, fatal) {
+        if (fatal) closeNotice = errorMessage(error);
+      },
+      onClose() {
+        if (connection !== next) return;
+        connection = null;
+        frame = null;
+        notice = closeNotice || &#x27;Device disconnected. Reconnect your Arduino.&#x27;;
+        render();
+      }
+    });
+    connection = next;
+    openedAt = 0;
+    await next.open();
+    if (connection === next) openedAt = performance.now();
+  } catch (error) {
+    if (connection === next) connection = null;
+    frame = null;
+    notice = errorMessage(error);
+    if (next) { try { await next.close(); } catch {} }
+  } finally {
+    selecting = false;
+    render();
+  }
+});
+
+setInterval(() =&gt; { if (connection) render(); }, 500);
+window.addEventListener(&#x27;pagehide&#x27;, () =&gt; { if (connection) void connection.close().catch(() =&gt; {}); });
+if (!supported) notice = &#x27;Open this page in desktop Chrome or Edge using localhost or HTTPS.&#x27;;
+render();
+</code></pre></details>
+<details class="source-file" ><summary>protocol.mjs</summary><div class="source-file__bar"><a href="wildguard/protocol.mjs" download>Download file</a></div><pre class="code-block"><code>/**
+ * WildGuard v1 newline-delimited serial protocol.
+ * This module has no browser dependencies, so the same validation can be tested
+ * without connecting an Arduino or requesting a serial port.
+ */
+
+const MAX_LINE_LENGTH = 2048;
+const UINT32_MAX = 0xffffffff;
+
+const invalid = (error) =&gt; ({ ok: false, error });
+
+/** Parse one complete serial line. Never evaluates code or trusts debug text. */
+export function parseFrame(line) {
+  if (typeof line !== &quot;string&quot;) {
+    return invalid(&quot;Serial frame must be a text line.&quot;);
+  }
+
+  // trim() removes CR/LF, whitespace and a UTF-8 BOM decoded as U+FEFF.
+  const text = line.trim();
+  if (!text) return invalid(&quot;Empty serial line.&quot;);
+  if (text.length &gt; MAX_LINE_LENGTH) {
+    return invalid(&quot;Serial frame is too long.&quot;);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return invalid(&quot;Expected WildGuard JSON; upload the new firmware.&quot;);
+  }
+
+  if (!data || typeof data !== &quot;object&quot; || Array.isArray(data)) {
+    return invalid(&quot;Serial frame must be a JSON object.&quot;);
+  }
+  if (data.type !== &quot;wildguard&quot; || data.v !== 1) {
+    return invalid(&quot;Expected WildGuard protocol version 1.&quot;);
+  }
+
+  const distance = data.distance_cm;
+  if (
+    distance !== null &amp;&amp;
+    (typeof distance !== &quot;number&quot; ||
+      !Number.isFinite(distance) ||
+      distance &lt; 2 ||
+      distance &gt; 200)
+  ) {
+    return invalid(&quot;distance_cm must be null or a number from 2 to 200.&quot;);
+  }
+  if (!Number.isInteger(data.light) || data.light &lt; 0 || data.light &gt; 1023) {
+    return invalid(&quot;light must be an integer from 0 to 1023.&quot;);
+  }
+  if (
+    typeof data.day !== &quot;boolean&quot; ||
+    typeof data.near !== &quot;boolean&quot; ||
+    typeof data.led !== &quot;boolean&quot;
+  ) {
+    return invalid(&quot;day, near and led must be booleans.&quot;);
+  }
+  if (
+    !Number.isInteger(data.uptime_ms) ||
+    data.uptime_ms &lt; 0 ||
+    data.uptime_ms &gt; UINT32_MAX
+  ) {
+    return invalid(&quot;uptime_ms must be an unsigned 32-bit integer.&quot;);
+  }
+
+  // Copy only the public contract. Unknown properties never become UI state.
+  return {
+    ok: true,
+    frame: {
+      type: &quot;wildguard&quot;,
+      v: 1,
+      distance_cm: distance,
+      light: data.light,
+      day: data.day,
+      near: data.near,
+      led: data.led,
+      uptime_ms: data.uptime_ms,
+    },
+  };
+}
+
+/** Derive readable UI content from an already validated sensor frame. */
+export function getDisplayState(frame) {
+  const theme = frame?.day === false ? &quot;night&quot; : &quot;day&quot;;
+  const distance = frame?.distance_cm;
+
+  // Keep the Arduino&#x27;s confirmed proximity warning through short echo gaps.
+  if (
+    typeof distance !== &quot;number&quot; ||
+    !Number.isFinite(distance) ||
+    distance &lt; 2 ||
+    distance &gt; 200
+  ) {
+    return {
+      theme,
+      kind: frame?.near === true ? &quot;warning&quot; : &quot;sensor-error&quot;,
+      title: frame?.near === true
+        ? &quot;Animal nearby. Please be aware of your surroundings.&quot;
+        : &quot;Please be aware of your surroundings.&quot;,
+      message: &quot;&quot;,
+    };
+  }
+
+  if (frame.near) {
+    return {
+      theme,
+      kind: &quot;warning&quot;,
+      title: &quot;Animal nearby. Please be aware of your surroundings.&quot;,
+      message: &quot;&quot;,
+    };
+  }
+
+  return {
+    theme,
+    kind: &quot;clear&quot;,
+    title: &quot;Please be aware of your surroundings.&quot;,
+    message: &quot;&quot;,
+  };
+}
+</code></pre></details>
+<details class="source-file" ><summary>serial.mjs</summary><div class="source-file__bar"><a href="wildguard/serial.mjs" download>Download file</a></div><pre class="code-block"><code>/** A single-use, line-oriented Web Serial connection. No permissions or DOM access. */
+export class SerialConnection {
+  constructor(port, { onLine = () =&gt; {}, onError = () =&gt; {}, onClose = () =&gt; {} } = {}) {
+    this.port = port;
+    this.callbacks = { onLine, onError, onClose };
+    this.state = &#x27;idle&#x27;;
+    this._opened = false;
+    this._stopping = false;
+    this._reader = null;
+    this._opening = null;
+    this._reading = null;
+    this._closing = null;
+    this._notifiedClose = false;
+    this._buffer = &#x27;&#x27;;
+    this._discarding = false;
+    this.maxLineLength = 4096;
+  }
+
+  open() {
+    if (this.state !== &#x27;idle&#x27;) {
+      return Promise.reject(new Error(&#x27;This serial connection has already been used.&#x27;));
+    }
+    this.state = &#x27;opening&#x27;;
+    this._opening = (async () =&gt; {
+      try {
+        // Defer the call so close() can always await the assigned opening promise.
+        await Promise.resolve().then(() =&gt; this.port.open({ baudRate: 9600 }));
+        this._opened = true;
+        if (this._stopping) return;
+        if (!this.port.readable) throw new Error(&#x27;The selected port has no readable stream.&#x27;);
+        this._reader = this.port.readable.getReader();
+        this.state = &#x27;open&#x27;;
+        this._reading = this._readLoop();
+      } catch (error) {
+        this._error(error, true);
+        // Cleanup waits for this promise to settle; do not await it from here.
+        this.close(&#x27;open-error&#x27;).catch(() =&gt; {});
+        throw error;
+      }
+    })();
+    return this._opening;
+  }
+
+  /** Idempotent; also safe while permission-approved port.open() is pending. */
+  close(reason = &#x27;requested&#x27;) {
+    if (this._closing) return this._closing;
+    this._stopping = true;
+    this.state = &#x27;closing&#x27;;
+    this._closing = (async () =&gt; {
+      try {
+        if (this._opening) await this._opening.catch(() =&gt; {});
+        if (this._reader) {
+          try { await this._reader.cancel(); }
+          catch (error) { this._error(error, false); }
+        }
+        if (this._reading) await this._reading;
+        if (this._opened) {
+          try { await this.port.close(); }
+          catch (error) { this._error(error, true); }
+        }
+      } finally {
+        this._opened = false;
+        this._buffer = &#x27;&#x27;;
+        this._discarding = false;
+        this.state = &#x27;closed&#x27;;
+        if (!this._notifiedClose) {
+          this._notifiedClose = true;
+          this._callback(&#x27;onClose&#x27;, reason);
+        }
+      }
+    })();
+    return this._closing;
+  }
+
+  async _readLoop() {
+    const reader = this._reader;
+    const decoder = new TextDecoder();
+    let reason = &#x27;eof&#x27;;
+    try {
+      while (!this._stopping) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        this._consume(decoder.decode(value, { stream: true }));
+      }
+      if (!this._stopping) this._consume(decoder.decode());
+    } catch (error) {
+      reason = &#x27;read-error&#x27;;
+      if (!this._stopping) this._error(error, true);
+    } finally {
+      try { reader.releaseLock(); }
+      catch (error) { this._error(error, false); }
+      if (this._reader === reader) this._reader = null;
+      // Do not await close(): it waits for this read task after cancelling it.
+      this.close(reason).catch(() =&gt; {});
+    }
+  }
+
+  _consume(text) {
+    // Process incrementally: a large or corrupt chunk never grows the line buffer.
+    for (const character of text) {
+      if (this._stopping) break;
+      if (character === &#x27;\n&#x27;) {
+        if (!this._discarding &amp;&amp; this._buffer.trim()) {
+          const line = this._buffer;
+          this._buffer = &#x27;&#x27;;
+          this._callback(&#x27;onLine&#x27;, line);
+        }
+        this._buffer = &#x27;&#x27;;
+        this._discarding = false;
+      } else if (!this._discarding) {
+        if (this._buffer.length + character.length &gt; this.maxLineLength) {
+          this._buffer = &#x27;&#x27;;
+          this._discarding = true;
+          this._error(new Error(&#x27;A serial line exceeded 4096 characters and was discarded.&#x27;), false);
+        } else {
+          this._buffer += character;
+        }
+      }
+    }
+  }
+
+  _callback(name, ...arguments_) {
+    try {
+      const result = this.callbacks[name](...arguments_);
+      if (result &amp;&amp; typeof result.then === &#x27;function&#x27;) {
+        result.catch(error =&gt; {
+          if (name !== &#x27;onError&#x27;) this._error(error, false);
+        });
+      }
+    } catch (error) {
+      if (name !== &#x27;onError&#x27;) this._error(error, false);
+    }
+  }
+
+  /** onError(error, fatal): false means a skipped line/callback, true means connection failure. */
+  _error(error, fatal) {
+    this._callback(&#x27;onError&#x27;, error instanceof Error ? error : new Error(String(error)), fatal);
+  }
+}
+</code></pre></details>
+<details class="source-file" ><summary>index.html</summary><div class="source-file__bar"><a href="wildguard/index.html" download>Download file</a></div><pre class="code-block"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-theme=&quot;day&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot;&gt;
+  &lt;title&gt;WildGuard&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;./style.css&quot;&gt;
+  &lt;script type=&quot;module&quot; src=&quot;./app.mjs&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;span class=&quot;name&quot;&gt;WildGuard&lt;/span&gt;
+    &lt;button id=&quot;connectButton&quot; type=&quot;button&quot; disabled&gt;Connect Arduino&lt;/button&gt;
+  &lt;/header&gt;
+  &lt;main&gt;
+    &lt;p id=&quot;mode&quot; class=&quot;mode&quot;&gt;ANIMAL CROSSING ALERT&lt;/p&gt;
+    &lt;div role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;
+      &lt;h1 id=&quot;messageTitle&quot;&gt;Please be aware of your surroundings.&lt;/h1&gt;
+      &lt;p id=&quot;messageText&quot; class=&quot;message&quot;&gt;Connect your Arduino to start.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+  &lt;p id=&quot;connectionStatus&quot; class=&quot;connection&quot; role=&quot;status&quot;&gt;Not connected&lt;/p&gt;
+  &lt;noscript&gt;This page needs JavaScript to receive Arduino data.&lt;/noscript&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details>
+<details class="source-file" ><summary>style.css</summary><div class="source-file__bar"><a href="wildguard/style.css" download>Download file</a></div><pre class="code-block"><code>:root{font-family:Arial,Helvetica,sans-serif;color-scheme:light;--background:#fff;--text:#111;--muted:#666;--line:#ccc}
+:root[data-theme=&quot;night&quot;]{color-scheme:dark;--background:#000;--text:#fff;--muted:#aaa;--line:#555}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--background);color:var(--text)}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 40px}
+.name{font-size:20px;font-weight:700;letter-spacing:-.6px}
+button{font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:6px;min-height:42px;padding:10px 16px;cursor:pointer}
+button:hover:not(:disabled){background:var(--text);color:var(--background)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;max-width:1000px;width:100%;margin:auto;padding:60px 28px 100px}
+.mode{font-size:13px;letter-spacing:3px;font-weight:600;color:var(--muted);margin:0 0 30px}
+h1{font-size:clamp(32px,5.5vw,64px);font-weight:700;line-height:1.2;letter-spacing:-.035em;margin:0;text-wrap:balance;overflow-wrap:break-word}
+.message{font-size:clamp(18px,2.1vw,24px);line-height:1.5;color:var(--muted);margin:28px 0 0;text-wrap:balance}
+.connection{font-size:13px;line-height:1.6;text-align:center;color:var(--muted);margin:0;padding:20px 24px;min-height:61px}
+noscript{padding:20px;text-align:center}
+@media(max-width:600px){header{padding:22px 20px}.name{font-size:18px}button{font-size:13px;padding:9px 12px}main{padding:40px 24px 80px}.mode{font-size:11px;letter-spacing:2px}.message{margin-top:22px}}
+</code></pre></details>
+</section>
+
+<section id="process" class="wg-section wg-dark">
+  <div class="wg-heading"><p class="eyebrow">Process and reflection</p><h2>What changed<br>while making it.</h2></div>
+  <div class="wg-process"><article><span class="wg-process-label">Original direction</span><h3>A moving warning sign</h3><p>My <a href="final-proposal.html">original proposal</a> used an SG90 servo to raise a warning sign during the day and flashing LEDs at night. During testing, the servo clicked but did not move reliably. I tried isolated servo sketches and alternate USB power sources, but I did not establish a reliable moving output. I replaced the servo-operated sign with the computer warning screen.</p></article><article><span class="wg-process-label">Sensing</span><h3>The target matters</h3><p>A hand could trigger the sensor when the soft toy did not. This showed that “close enough” is not the only condition: the target must return a usable ultrasonic echo. Soft fabric can weaken the reflection. I compared target positions and considered a small exposed card or rigid reflector on the toy for more dependable detection.</p><p>The narrow 3 cm trigger range also made placement important. The sensor cannot reliably measure targets below its minimum range of about 2 cm, so touching the probe is not a useful test.</p></article><article><span class="wg-process-label">Interaction</span><h3>From blinking to a steady light</h3><p>I changed the LEDs from flashing to continuously on while proximity is confirmed. An early version cleared the warning after only 600 ms without an echo, which could make it light briefly and go out. Holding the warning indefinitely fixed that symptom but created the opposite problem: it sometimes never turned off.</p><p>The final logic combines separate entry and exit thresholds, consecutive departure readings, and a two-second missing-echo timeout. It tolerates brief gaps while still providing an automatic way to end a warning.</p></article><article><span class="wg-process-label">Integration</span><h3>Make the states easy to see</h3><p>I simplified the screen to two messages: an animal-nearby warning and a general surroundings reminder. The day/night input changes the colors. I combined the warning into one text block and kept the Arduino’s confirmed nearby state through short echo gaps so the page does not immediately switch messages on a single invalid distance reading.</p><p>When the browser could not connect, checking the serial port showed that Arduino Serial Monitor was using it. Closing the monitor released the port. Repeated compilation errors also taught me to copy the entire sketch, including setup() and loop(), rather than a partial code preview.</p></article></div>
+  <div class="wg-lesson"><p class="eyebrow">One lesson learned</p><p>A reliable interaction needs clear rules for uncertainty—not just an “if close, turn on” condition. Target material, missing echoes, the exit condition, and a shared serial connection all affect what someone actually sees.</p></div>
+</section>
+
+<section class="wg-section wg-ending">
+  <div class="wg-columns"><div><p class="eyebrow eyebrow--dark">Limits and next steps</p><h2>A prototype<br>with room to refine.</h2></div><div class="wg-prose"><p>The demonstration shows proximity-driven light and screen warnings in both lighting modes. The current enclosure is deliberately simple, and the very short detection range is suited to a tabletop model.</p><p>A missing echo does not prove that the target has left. The two-second timeout is a practical reset rule; a soft target that remains present but produces no echo can still time out. Further work would compare target materials, adjust the detection distance for a larger model, secure the enclosure, and improve visibility of the LEDs from outside the box.</p><p>I would evaluate additional sensing methods before considering any outdoor use. The current system does not identify species, track animals, or establish whether a road is safe.</p></div></div>
+  <div class="wg-references"><h3>References and acknowledgments</h3><ul><li><a href="https://canvas.uw.edu/courses/1919010/assignments/11737126">HCDE 439 Final Project Documentation assignment</a></li><li><a href="https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf">HC-SR04 datasheet</a> — pulse timing, range, and distance calculation.</li><li><a href="https://developer.chrome.com/docs/capabilities/serial/">Chrome Web Serial API documentation</a> — USB serial access in the browser.</li><li><a href="https://maxbotix.com/pages/advantages-limitations-ultrasonic-sensors">MaxBotix: ultrasonic sensor limitations</a> — soft surfaces and weak echoes.</li></ul><p>I used ChatGPT/Codex to help develop and debug the Arduino and webpage code, prepare circuit diagrams, and organize this documentation. The physical assembly and recorded demonstration are my own project work.</p></div>
+</section>
+<footer class="wg-footer"><a href="index.html">All projects</a><span>WildGuard · Hana Li · HCDE 439</span><a href="wildguard/index.html">Warning screen</a></footer>
+</main>
+</body></html>
